@@ -7,9 +7,10 @@ int main() {
 
   nu::memory::Manager mgr(nu::memory::Slob, backing.data(), backing.size());
   nu::event::EventLoop loop(mgr);
-  
-  nu::python::Runtime rtn(mgr, loop);
 
-  
-  rtn.run("print('Hello World!')");
+  nu::python::Runtime ptn(mgr, loop);
+  nu::lua::Runtime ltn(mgr, loop);
+
+  ptn.run("print('Hello World!')");
+  ltn.run("print('Hello, World!')");
 }

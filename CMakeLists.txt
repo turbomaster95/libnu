@@ -8,7 +8,16 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wno-unused -O1 -g -Wno-unused-function -I${CMAKE_CURRENT_BINARY_DIR}/include -Wno-unused -DNDEBUG -Wl,--gc-sections -ffunction-sections -fdata-sections -fno-builtin -D_GNU_SOURCE")
+set(NU_COMMON_FLAGS "-Wall -Wno-unused -O1 -g -Wno-unused-function -I${CMAKE_CURRENT_BINARY_DIR}/include -DNDEBUG -fno-builtin -Wno-unused-command-line-argument")
+
+if(APPLE)
+    set(NU_SECTION_FLAGS "-Wl,-dead_strip")
+else()
+    set(NU_SECTION_FLAGS "-Wl,--gc-sections -ffunction-sections -fdata-sections")
+    set(NU_COMMON_FLAGS "${NU_COMMON_FLAGS} -D_GNU_SOURCE")
+endif()
+
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${NU_COMMON_FLAGS} ${NU_SECTION_FLAGS}")
 
 include(CheckIncludeFile)
 include(CheckFunctionExists)
@@ -106,6 +115,14 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Generic" OR WASI)
     list(REMOVE_ITEM LIB_SOURCES "src/process/proc.c")
     list(REMOVE_ITEM LIB_SOURCES "src/process/sig.c")
     list(REMOVE_ITEM LIB_SOURCES "src/scripting/lua.c")
+endif()
+
+if(APPLE)
+    list(REMOVE_ITEM LIB_SOURCES "src/async/loop.c")
+    list(REMOVE_ITEM LIB_SOURCES "src/process/sig.c")
+    list(APPEND LIB_SOURCES "src/async/loop_darwin.c")
+else()
+    # Linux / Generic path stays as-is
 endif()
 
 set(NU_TARGETS "")
